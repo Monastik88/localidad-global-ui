@@ -1,3 +1,19 @@
 import { Routes } from '@angular/router';
 
-export const routes: Routes = [];
+export const routes: Routes = [
+  {
+    path: '',
+    redirectTo: 'countries',
+    pathMatch: 'full',
+  },
+  {
+    path: 'countries',
+    loadChildren: () =>
+      import('../app/features/countries/countries.routes').then(m => m.COUNTRIES_ROUTES),
+  },
+  {
+    path: 'divisions',
+    loadChildren: () =>
+      import('../app/features/divisions/divisions.routes').then(m => m.DIVISIONS_ROUTES),
+  },
+];
