@@ -1,53 +1,57 @@
-// src/app/features/countries/pages/country-list/country-list.page.ts
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectorRef, inject } from '@angular/core';
+import { MatTableDataSource } from '@angular/material/table';
+import { finalize } from 'rxjs';
+import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatButtonModule } from '@angular/material/button';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
-import { CountryService, Country } from '../../../core/services/country.service';
+import { CountryService } from '../../../../app/core/services/country.service';
+
+export interface CountryResponse {
+  id: number;
+  name: string;
+  isoCode: string;
+}
 
 @Component({
-  standalone: true,
   selector: 'app-country-list-page',
-  imports: [
-    CommonModule,
-    MatCardModule,
-    MatTableModule,
-    MatProgressSpinnerModule,
-    MatButtonModule,
-  ],
   templateUrl: './country-list.page.html',
-  styleUrls: ['./country-list.page.scss'],
+  standalone: true,
+  imports: [RouterLink, MatCardModule, MatTableModule, MatButtonModule, MatProgressSpinnerModule]
+
 })
-export class CountryListPage implements OnInit {
-  countries: Country[] = [];
-  loading = false;
-  displayedColumns = ['isoCode', 'name', 'actions'];
+export class CountryListPage {
+  private countriesService = inject(CountryService);
+  private cdr = inject(ChangeDetectorRef);
 
-  constructor(private countryService: CountryService) {}
+  displayedColumns: string[] = ['isoCode', 'name', 'actions'];
+  dataSource = new MatTableDataSource<CountryResponse>([]);
 
-  ngOnInit(): void {
-    this.loadCountries();
-  }
+  loading = true;
+  error: string | null = null;
 
-  loadCountries(): void {
+  ngOnInit() {
     this.loading = true;
-    this.countryService.getAll().subscribe({
-      next: (data) => {
-        this.countries = data;
-        this.loading = false;
-      },
-      error: (err) => {
-        console.error('Error loading countries', err);
-        this.loading = false;
-      },
-    });
-  }
+    this.error = null;
 
-  viewDetails(country: Country): void {
-    // Más adelante navegaremos a un detalle o a las divisiones del país
-    console.log('Ver detalles de', country);
+    this.countriesService.getAll()
+      .pipe(finalize(() => {
+        this.loading = false;
+        this.cdr.markForCheck();
+      }))
+      .subscribe({
+        next: (data) => {
+          this.dataSource.data = data ?? [];
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error(err);
+          this.error = 'Error cargando países';
+          this.dataSource.data = [];
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

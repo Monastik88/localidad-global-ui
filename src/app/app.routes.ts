@@ -16,4 +16,10 @@ export const routes: Routes = [
     loadChildren: () =>
       import('../app/features/divisions/divisions.routes').then(m => m.DIVISIONS_ROUTES),
   },
+    {
+    path: 'countries/:isoCode/divisions',
+    loadComponent: () =>
+      import('../app/features/divisions/pages/country-divisions-page/country-divisions-page.component')
+        .then(m => m.CountryDivisionsPageComponent),
+  },
 ];

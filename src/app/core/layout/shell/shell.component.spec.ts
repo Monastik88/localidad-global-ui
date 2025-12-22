@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { Shell } from './shell';
+import { Shell } from '../shell';
 
 describe('Shell', () => {
   let component: Shell;
