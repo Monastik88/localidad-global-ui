@@ -1,41 +1,65 @@
-<mat-card>
-  <h1>Países configurados</h1>
+<div style="max-width: 900px; margin: 0 auto; padding: 16px;">
+  <mat-card>
+    <mat-card-title style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 16px;">
+      <span>Países</span>
+      <button mat-raised-button color="primary" routerLink="/countries/new">
+        <mat-icon>add</mat-icon>
+        Nuevo País
+      </button>
+    </mat-card-title>
 
-  @if (loading) {
-    <div class="loading-container">
-      <mat-spinner diameter="40"></mat-spinner>
-    </div>
-  } @else if (error) {
-    <p>{{ error }}</p>
-  } @else if (dataSource.data.length === 0) {
-    <p>No hay países configurados aún</p>
-  } @else {
-    <table mat-table [dataSource]="dataSource" class="mat-elevation-z2 full-width-table">
+    <mat-card-content>
+      @if (loading) {
+        <div style="display:flex; justify-content:center; padding: 32px;">
+          <mat-spinner diameter="40"></mat-spinner>
+        </div>
+      } @else if (error) {
+        <p style="color: #c62828;">{{ error }}</p>
+      } @else if (dataSource.data.length === 0) {
+        <p style="opacity: 0.6;">No hay países configurados aún.</p>
+      } @else {
+        <table mat-table [dataSource]="dataSource" style="width: 100%;">
 
-      <!-- ISO -->
-      <ng-container matColumnDef="isoCode">
-        <th mat-header-cell *matHeaderCellDef> ISO </th>
-        <td mat-cell *matCellDef="let c"> {{ c.isoCode }} </td>
-      </ng-container>
+          <ng-container matColumnDef="isoCode">
+            <th mat-header-cell *matHeaderCellDef>ISO</th>
+            <td mat-cell *matCellDef="let c" style="font-weight: 600;">{{ c.isoCode }}</td>
+          </ng-container>
 
-      <!-- Nombre -->
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef> Nombre </th>
-        <td mat-cell *matCellDef="let c"> {{ c.name }} </td>
-      </ng-container>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Nombre</th>
+            <td mat-cell *matCellDef="let c">{{ c.name }}</td>
+          </ng-container>
 
-      <!-- Acciones -->
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef> Acciones </th>
-        <td mat-cell *matCellDef="let c">
-          <button mat-stroked-button [routerLink]="['/countries', c.isoCode, 'divisions']">
-            Ver divisiones
-          </button>
-        </td>
-      </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Acciones</th>
+            <td mat-cell *matCellDef="let c">
+              <div style="display:flex; gap: 8px; flex-wrap: wrap;">
+                <button mat-stroked-button [routerLink]="['/countries', c.isoCode, 'divisions']">
+                  <mat-icon>account_tree</mat-icon>
+                  Divisiones
+                </button>
+                <button mat-stroked-button [routerLink]="['/countries', c.isoCode, 'levels']">
+                  <mat-icon>layers</mat-icon>
+                  Niveles
+                </button>
+                <button mat-stroked-button [routerLink]="['/countries', c.isoCode, 'edit']">
+                  <mat-icon>edit</mat-icon>
+                  Editar
+                </button>
+                <button mat-stroked-button color="warn"
+                  [disabled]="deletingIso === c.isoCode"
+                  (click)="delete(c.isoCode)">
+                  <mat-icon>delete</mat-icon>
+                  Eliminar
+                </button>
+              </div>
+            </td>
+          </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-    </table>
-  }
-</mat-card>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      }
+    </mat-card-content>
+  </mat-card>
+</div>
